@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>正合农贸市场 - 鸡蛋领取登记</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, sans-serif;
+            background-color: #f5f5f5;
+            text-align: center;
+            padding: 20px;
+            color: #333;
+        }
+        .card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        h1 { font-size: 22px; margin-bottom: 10px; }
+        .status-icon {
+            font-size: 80px;
+            margin: 20px 0;
+            display: block;
+        }
+        .btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 80%;
+            margin-top: 20px;
+        }
+        .btn-disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+        .warning-box {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            border: 1px solid #ef9a9a;
+            display: none; /* 默认隐藏 */
+        }
+        .time-stamp {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>🥚 免费鸡蛋领取核验</h1>
+        
+        <div id="statusArea">
+            <span class="status-icon">✅</span>
+            <h2 id="statusTitle" style="color: #4caf50;">资格有效</h2>
+            <p id="statusDesc">请向工作人员出示此页面<br>并当面点击下方按钮</p>
+        </div>
+
+        <button id="actionBtn" class="btn" onclick="claimEgg()">确认领取 (工作人员点击)</button>
+        
+        <div id="claimedInfo" style="display:none;">
+            <div class="time-stamp">领取时间：<span id="claimTime"></span></div>
+            <p style="font-size:12px; color:#999; margin-top:20px;">设备ID已记录，请勿重复排队</p>
+        </div>
+
+        <div id="warningBox" class="warning-box">
+            <span style="font-size: 20px; font-weight: bold;">🚫 禁止重复领取</span><br><br>
+            系统检测到该设备已参与过活动。<br>
+            每人/每部手机仅限一份。
+        </div>
+    </div>
+
+    <p style="margin-top: 30px; font-size: 12px; color: #999;">正合集团企划部技术支持</p>
+
+    <script>
+        // 页面加载时检查状态
+        window.onload = function() {
+            checkStatus();
+        }
+
+        function checkStatus() {
+            const claimedDate = localStorage.getItem('zh_market_egg_claimed');
+            
+            if (claimedDate) {
+                // 如果已经领过
+                showClaimedState(claimedDate);
+            }
+        }
+
+        function claimEgg() {
+            if(confirm("工作人员确认：\n该顾客已出示朋友圈或单页，并发放鸡蛋？")) {
+                const now = new Date().toLocaleString();
+                // 写入本地缓存，标记为已领取
+                localStorage.setItem('zh_market_egg_claimed', now);
+                showClaimedState(now);
+            }
+        }
+
+        function showClaimedState(dateStr) {
+            // 改变图标和文字
+            document.querySelector('.status-icon').innerText = '🛑';
+            document.getElementById('statusTitle').innerText = '已领取';
+            document.getElementById('statusTitle').style.color = '#c62828';
+            document.getElementById('statusDesc').style.display = 'none';
+
+            // 隐藏按钮
+            const btn = document.getElementById('actionBtn');
+            btn.style.display = 'none';
+
+            // 显示领取时间和警告
+            document.getElementById('claimedInfo').style.display = 'block';
+            document.getElementById('claimTime').innerText = dateStr;
+            document.getElementById('warningBox').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
